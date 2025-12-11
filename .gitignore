@@ -1,0 +1,7 @@
+
+# Android build / Gradle caches
+**/build/
+**/.gradle/
+**/*.dex
+**/*.class
+**/app-debug.apk

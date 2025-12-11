@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">LiteContext</string>
+    <string name="accessibility_service_label">LiteContext Service</string>
+    <string name="accessibility_service_description">Captures screen context for local AI assistance.</string>
+</resources>
