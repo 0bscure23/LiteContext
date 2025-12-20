@@ -1,47 +1,77 @@
-# LiteContext Android App
+# LiteContext Android 应用
 
-A lightweight Android application inspired by [Glass](https://github.com/pickle-com/glass) and [Everywhere](https://github.com/DearVa/Everywhere).
+一款轻量级 Android 应用，灵感来自 [Glass](https://github.com/pickle-com/glass) 和 [Everywhere](https://github.com/DearVa/Everywhere)。
 
-## Features
+## 功能特性
 
-*   **Lightweight Context Memory**: Uses Android's Accessibility API to capture text from the screen without heavy video recording or OCR, saving battery and reducing heat.
-*   **Local Database**: Stores screen context history locally using Room Database.
-*   **Smart Overlay**: A floating "AI" bubble (similar to Everywhere) that can be expanded to interact with the current context.
-*   **Privacy Focused**: Processes text locally and filters out password fields.
+*   **轻量上下文记忆**：使用 Android 无障碍（Accessibility）API 抓取屏幕文字内容，不做重视频录制或 OCR，尽量省电/降发热。
+*   **本地数据库**：使用 Room 在本地保存最近的屏幕上下文日志。
+*   **智能悬浮窗**：桌面悬浮“AI”小球（类似 Everywhere），点击展开后可基于当前上下文提问。
+*   **AI 问答（ModelScope / OpenAI 兼容接口）**：将“最近少量上下文 + 你的问题”发送到云端模型，并在悬浮窗中显示回答。
+*   **隐私优先**：上下文默认仅存本地；只有在你点击“Ask AI”时，才会上传最少必要信息用于回答。
 
-## Architecture
+## 架构说明
 
-*   **Language**: Kotlin
-*   **UI**: Jetpack Compose
-*   **Database**: Room
-*   **Services**:
-    *   `ContextAccessibilityService`: Background service for capturing screen text.
-    *   `OverlayService`: Foreground service for the floating UI.
+*   **语言**：Kotlin
+*   **UI**：Jetpack Compose
+*   **数据库**：Room
+*   **网络**：OkHttp（调用 OpenAI 兼容 `chat/completions`）
+*   **服务**：
+    *   `ContextAccessibilityService`：后台无障碍服务，用于捕获屏幕文字上下文。
+    *   `OverlayService`：前台服务，用于展示悬浮窗与发起 AI 请求。
 
-## Setup & Run
+## 安装与运行
 
-1.  Open this project in **Android Studio**.
-2.  Sync Gradle files.
-3.  Build and Run on an Android device (Emulator or Physical).
-4.  **获取 API Key**:
-    *   访问 [Google AI Studio](https://aistudio.google.com/) 并登录。
-    *   点击 "Get API key" 创建一个新的 API Key。
-    *   复制生成的 Key（格式类似 `AIzaSy...`）。
-5.  **在应用中设置 API Key**:
-    *   打开应用后，在主界面的 "API Key 设置" 区域粘贴您的 Key。
-    *   点击 "保存 API Key" 按钮。
-    *   **注意**: API Key 仅存储在您的设备本地，不会上传到任何服务器。
-6.  **授予权限**:
-    *   点击 "Start Overlay" 并授予 **显示在其他应用上层** 权限。
-    *   点击 "Enable Accessibility Service" 并在系统设置中启用 **LiteContext Service**。
+1.  用 **Android Studio** 打开本项目。
+2.  同步 Gradle。
+3.  在 Android 设备上运行（模拟器或真机均可）。
+
+4.  **获取 API Token（ModelScope）**：
+    *   本项目当前使用 ModelScope 的 OpenAI 兼容接口：`https://api-inference.modelscope.cn/v1/chat/completions`
+    *   你需要一个可用的 ModelScope Token（用于 `Authorization: Bearer <token>`）。
+
+5.  **在应用中设置 API Key（Token）**：
+    *   打开应用后，在主界面的 “API Key 设置” 区域粘贴你的 Token。
+    *   点击 “保存 API Key”。
+    *   说明：Token 仅保存在设备本地（SharedPreferences）。
+
+6.  **授予权限**：
+    *   点击 “Start Overlay / Grant Permission” 并授予 **显示在其他应用上层** 权限。
+    *   点击 “Enable Accessibility Service” 并在系统设置中启用 **LiteContext Service**。
+
+7.  **使用**：
+    *   返回桌面，点击悬浮球展开。
+    *   输入问题（例如“总结屏幕内容/翻译/写回复”），点击 “Ask AI”。
+    *   如需中断请求，点击 “Stop”。
+
+## 构建 Release APK（已签名）
+
+项目已配置 `release` 使用 debug keystore 进行签名（便于真机安装测试）。在项目根目录执行：
+
+```bash
+./gradlew assembleRelease
+```
+
+APK 输出位置通常为：
+
+* `app/build/outputs/apk/release/app-release.apk`
 
 ## 安全说明
 
-*   **API Key 存储**: 您的 API Key 使用 Android SharedPreferences 存储在设备本地，仅供本应用使用。
-*   **不要分享**: 请勿将您的 API Key 分享给他人或提交到公共代码仓库。
-*   **密钥轮换**: 如果怀疑 Key 泄露，请在 Google AI Studio 中撤销旧 Key 并创建新 Key。
+*   **API Token 存储**：Token 使用 Android SharedPreferences 存储在设备本地，仅供本应用使用。
+*   **不要分享**：请勿将 Token 分享给他人或提交到公共代码仓库。
+*   **最小上传**：仅在你点击 “Ask AI” 时，才会把“最近少量上下文 + 你的问题”发到云端模型。
 
-## Customization
+## 自定义配置
 
-*   **AI Model**: 默认使用 `gemini-1.5-flash` 模型。您可以在 `OverlayService.kt` 的 `getGenerativeModel()` 方法中修改模型名称。
-*   **UI**: 修改 `OverlayService.kt` 可以改变悬浮球的外观和交互方式。
+*   **模型 / 接口地址**：在 `OverlayService.kt` 中修改：
+    * `openAiCompatBaseUrl`（默认 `https://api-inference.modelscope.cn/v1`）
+    * `defaultModelId`（默认 `deepseek-ai/DeepSeek-V3.2`）
+*   **系统提示词**：在 `OverlayService.kt` 的 `systemPrompt` 中可调整助手风格与规则。
+*   **界面**：修改 `OverlayService.kt` 的 Compose 内容可改变悬浮球外观与交互。
+
+## 常见问题排查
+
+*   **无法输入/键盘不弹**：展开悬浮窗后才会获取焦点，折叠态不会拦截触摸。
+*   **AI 报错 401/403**：检查 Token 是否正确、是否有调用权限。
+*   **AI 报错 429/Quota**：通常是额度/限流问题，换 Token 或稍后再试。
