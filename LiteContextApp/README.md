@@ -44,9 +44,9 @@
     *   输入问题（例如“总结屏幕内容/翻译/写回复”），点击 “Ask AI”。
     *   如需中断请求，点击 “Stop”。
 
-## 构建 Release APK（已签名）
+## 构建 Release APK
 
-项目已配置 `release` 使用 debug keystore 进行签名（便于真机安装测试）。在项目根目录执行：
+项目已配置 `release` 使用 debug keystore 进行签名，便于真机安装测试。在项目根目录执行：
 
 ```bash
 ./gradlew assembleRelease
